@@ -21,30 +21,32 @@ This is the spiritual successor to the TypeScript `re-bot-project`. Same vision,
 
 **Everything runs in dry-run mode by default.** No real transactions until you explicitly disable it and understand the risks.
 
-## Quick Start
+## Quick Start (macOS)
 
 ```bash
 # 1. Clone
 git clone https://github.com/jbabiesrock-netizen/re-bot-python.git
 cd re-bot-python
 
-# 2. Create virtualenv (recommended)
+# 2. Easiest path — use the helper script
+chmod +x run.sh
+./run.sh
+# First run creates .venv, installs deps, copies .env.example → .env
+# Edit .env (set a good POLYGON_RPC_URL), then run again
+
+# --- Or manual steps ---
 python3 -m venv .venv
-source .venv/bin/activate   # macOS / Linux
-
-# 3. Install
-pip install -r requirements.txt
-
-# 4. Configure
+source .venv/bin/activate
+pip install -U pip
+pip install -e .          # installs the package so `python -m rebot.main` works
 cp .env.example .env
-# Edit .env — at minimum set a good POLYGON_RPC_URL
-# PRIVATE_KEY is optional while DRY_RUN_MODE=true
-
-# 5. Run the arbitrage scanner (dry-run)
-python -m src.rebot.main
+# Edit .env
+python -m rebot.main
 ```
 
 You should see logs of the bot scanning common pairs and reporting any theoretical opportunities (or clean "no opportunity" cycles).
+
+**Tip**: Public RPCs (`polygon-rpc.com`) are often rate-limited or flaky. A free Alchemy / Infura / QuickNode key makes a big difference.
 
 ## Safety Rules (non-negotiable)
 
@@ -62,11 +64,13 @@ DeFi bots can lose money quickly through gas, slippage, competition, and bugs. T
 re-bot-python/
 ├── .env.example
 ├── requirements.txt
+├── pyproject.toml
+├── run.sh
 ├── README.md
 ├── src/
 │   └── rebot/
 │       ├── config/          # networks, tokens, settings
-│       ├── services/        # DexService, PriceService
+│       ├── services/        # DexService (quotes + arb detection)
 │       ├── bots/            # ArbitrageBot, future bots
 │       ├── utils/           # logger, helpers
 │       └── main.py          # orchestrator entrypoint
@@ -79,7 +83,7 @@ re-bot-python/
 Dry-run arbitrage scanner on Polygon (QuickSwap / Sushi / Uni V3 quotes).
 
 **Phase 2**  
-Improve quoting accuracy, add more pairs, better gas estimation, structured opportunity logging.
+Improve quoting accuracy, add more pairs, better gas estimation, structured opportunity logging, USD value via a simple price feed.
 
 **Phase 3**  
 Simple execution path (still with strict limits) or flash-loan contract integration.
